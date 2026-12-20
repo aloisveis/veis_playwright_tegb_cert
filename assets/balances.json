@@ -1,0 +1,15 @@
+[
+  { "label": "zero balance", "balance": 0 },
+  { "label": "positive with decimals", "balance": 200000.52 },
+  { "label": "negative with decimals", "balance": -12345.0 },
+  {
+    "label": "large negative",
+    "balance": -196000921,
+    "knownDefect": "BUG-1: backend returns 500 for 9+ digit balances"
+  },
+  {
+    "label": "large positive",
+    "balance": 298000123,
+    "knownDefect": "BUG-1: backend returns 500 for 9+ digit balances"
+  }
+]

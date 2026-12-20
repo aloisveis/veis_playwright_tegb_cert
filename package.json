@@ -1,0 +1,31 @@
+{
+  "name": "veis_playwright_tegb_cert",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "ui": "playwright test --ui"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aloisveis/veis_playwright_tegb_cert.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/aloisveis/veis_playwright_tegb_cert/issues"
+  },
+  "homepage": "https://github.com/aloisveis/veis_playwright_tegb_cert#readme",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0"
+  }
+}
