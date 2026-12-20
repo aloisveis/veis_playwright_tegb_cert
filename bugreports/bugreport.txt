@@ -1,0 +1,106 @@
+KNOWN DEFECTS
+Project: veis_playwright_tegb_cert
+Application: TEG#B (frontend + backend)
+Date found: 2026-12-20
+Browser: Chromium
+
+
+BUG-1: Create account returns 500 for balances with 9 or more integer digits
+-----------------------------------------------------------------------------
+Severity: High
+Component: Backend API - POST /tegb/accounts/create
+
+Steps to reproduce:
+1. Register a new user and log in via POST /tegb/login (token in access_token).
+2. Call POST /tegb/accounts/create with header "Authorization: Bearer <token>"
+   and body {"startBalance": 298000123, "type": "Test"}.
+
+Expected result:
+201 Created with the new account, or a 4xx validation error if there is
+a documented limit.
+
+Actual result:
+500 Internal server error.
+
+Details:
+- Works up to 99 999 999.99 (8 integer digits), positive and negative.
+- Fails from 100 000 000 (9 integer digits), positive and negative.
+- Values tested: 0, 1, 99, 9999, 999999, 9999999, 99999999, 99999999.99 -> 201
+  100000000, 298000123, 999999999, 1000000000, -100000000, -196000921 -> 500
+
+Evidence:
+- console table with statuses
+┌─────────┬─────────────┬────────┬────────┐
+│ (index) │ balance     │ digits │ status │
+├─────────┼─────────────┼────────┼────────┤
+│ 0       │ 0           │ 1      │ 201    │
+│ 1       │ 1           │ 1      │ 201    │
+│ 2       │ 99          │ 2      │ 201    │
+│ 3       │ 9999        │ 4      │ 201    │
+│ 4       │ 999999      │ 6      │ 201    │
+│ 5       │ 9999999     │ 7      │ 201    │
+│ 6       │ 99999999    │ 8      │ 201    │
+│ 7       │ 99999999.99 │ 8      │ 201    │
+│ 8       │ 100000000   │ 9      │ 500    │
+│ 9       │ 298000123   │ 9      │ 500    │
+│ 10      │ 999999999   │ 9      │ 500    │
+│ 11      │ 1000000000  │ 10     │ 500    │
+│ 12      │ -1          │ 1      │ 201    │
+│ 13      │ -9999999    │ 7      │ 201    │
+│ 14      │ -99999999   │ 8      │ 201    │
+│ 15      │ -100000000  │ 9      │ 500    │
+│ 16      │ -196000921  │ 9      │ 500    │
+
+Affected tests (marked test.fail, expected to fail):
+- Data-driven: "Account shows balance -196000921 (large negative)"
+- Data-driven: "Account shows balance 298000123 (large positive)"
+
+
+BUG-2: Accounts and Transactions menu items are disabled
+-----------------------------------------------------------------------------
+Severity: Medium
+Component: Frontend - Dashboard left menu
+
+Steps to reproduce:
+1. Log in as a user who has a bank account.
+2. Look at the left menu on the dashboard.
+
+Expected result:
+The "Účty" and "Transakce" menu items are enabled and open their pages.
+
+Actual result:
+Both buttons are disabled and cannot be clicked. "Domů" and "Podpora" work.
+A user with existing accounts cannot access the accounts and transactions pages.
+
+Evidence:
+- Page screenshot shows button "Účty" [disabled] and button "Transakce" [disabled].
+
+Affected tests (marked test.fail, expected to fail):
+- Atomic: "Click menu accounts, check load"
+- Atomic: "Click menu transactions, check load"
+
+BUG-3: Cancel in profile edit does not discard entered values
+-----------------------------------------------------------------------------
+Severity: Low
+Component: Frontend - Dashboard, profile edit
+
+Steps to reproduce:
+1. Log in as a user.
+2. Click "Upravit profil".
+3. Change one or more fields (name, surname, email, phone, age).
+4. Click the cancel button.
+
+Expected result:
+Editing is cancelled and the profile shows the previously existing values.
+The entered values are discarded.
+
+Actual result:
+The entered values stay visible after cancelling, as if they had been saved.
+After reloading the page, the original values are shown again, so nothing
+was stored on the server. The UI and the saved data are out of sync until
+the page is reloaded.
+
+Notes:
+- Data is not persisted, the problem is only in what the UI shows after cancel.
+- Not covered by automated tests, so no test is affected.
+
